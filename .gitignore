@@ -1,0 +1,28 @@
+# Credenciais locais e material de assinatura
+.env
+.env.*
+!.env.example
+tmdb.env
+.npmrc
+*.key
+*.pem
+*.p12
+*.pfx
+*.p8
+
+# Dependências, compilações e aplicações empacotadas
+node_modules/
+dist/
+release/
+*.app/
+*.exe
+*.dmg
+*.pkg
+*.msi
+*.zip
+*.asar
+
+# Ficheiros locais do sistema e do npm
+.DS_Store
+Thumbs.db
+npm-debug.log*

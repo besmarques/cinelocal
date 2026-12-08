@@ -1,0 +1,33 @@
+name: Aplicações portáteis
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - run: npm test
+      - run: npm run package
+      - if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v7
+        with:
+          path: release/cinelocal.exe
+          archive: false
+          if-no-files-found: error
+      - if: runner.os == 'macOS'
+        run: |
+          app='release/cinelocal-darwin-universal/cinelocal.app'
+          lipo -verify_arch x86_64 arm64 "$app/Contents/MacOS/cinelocal"
+          codesign --verify --deep --strict "$app"
