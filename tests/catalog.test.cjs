@@ -53,11 +53,10 @@ test('carrega populares, pesquisa e temporadas e preserva a chave validada', asy
       return Response.json({data:{Media:{
         id:1, idMal:42, title:{romaji:'Anime'}, episodes:12, nextAiringEpisode:{episode:3},
         description:'Sinopse<br>\n<i>Nota</i>',
-        streamingEpisodes:[
-          {title:'Episode 1—O início'},
-          {title:'O regresso', url:'https://example.com/show/episode-2-return'},
-          {title:'Episode 3 - Por estrear'}
-        ]
+        characters:{edges:[{
+          node:{id:5, name:{full:'Personagem'}},
+          voiceActors:[{id:7, name:{full:'Voz original'}, image:{large:'https://s4.anilist.co/voz.jpg'}}]
+        }]}
       }}});
     }
     if (url.hostname === 'graphql.anilist.co' && JSON.parse(options.body).query.includes('GenreCollection')) {
@@ -93,12 +92,14 @@ test('carrega populares, pesquisa e temporadas e preserva a chave validada', asy
       media:Array.from({length:12}, (_, id) => ({id:id+1, title:{romaji:'Anime'}, episodes:12}))
     }}});
     if (url.pathname === '/3/movie/1') return Response.json({
-      id:1, title:'Filme', overview:'Sinopse', genres:[{name:'Drama'}], runtime:100
+      id:1, title:'Filme', overview:'Sinopse', genres:[{name:'Drama'}], runtime:100,
+      credits:{cast:[{id:4, name:'Atriz de cinema', character:'Protagonista', profile_path:'/cast.jpg'}]}
     });
     if (url.pathname === '/3/tv/1/season/0') return Response.json({episodes:[
       {episode_number:4, name:'Mais tarde'}, {episode_number:2, name:'Especial'}
     ]});
-    if (url.pathname === '/3/tv/1') return Response.json({id:1, name:'Série', seasons:[
+    if (url.pathname === '/3/tv/1') return Response.json({id:1, name:'Série',
+      aggregate_credits:{cast:[{id:3, name:'Ator de série', roles:[{character:'Detetive'}]}]}, seasons:[
       {season_number:2, name:'Temporada 2', episode_count:3},
       {season_number:1, episode_count:0},
       {season_number:0, name:'Especiais', episode_count:1}
@@ -133,16 +134,25 @@ test('carrega populares, pesquisa e temporadas e preserva a chave validada', asy
   assert.match(JSON.parse(requests.at(-1).options.body).query, /TRENDING_DESC/);
   assert.deepEqual(JSON.parse(requests.at(-1).options.body).variables,
     {page:1, genre:'Action', from:20191231, until:20210101, score:79});
-  assert.deepEqual((await details('tv', 1, [env])).seasons, [
+  const series = await details('tv', 1, [env]);
+  assert.equal(requests.at(-1).url.searchParams.get('append_to_response'), 'aggregate_credits');
+  assert.equal(series.cast[0].role, 'Detetive');
+  assert.deepEqual(series.seasons, [
     {number:0, name:'Especiais', count:1},
     {number:2, name:'Temporada 2', count:3}
   ]);
   assert.deepEqual((await episodes(1, 0, [env])).map(episode => [episode.number, episode.title]), [
     [2, 'Especial'], [4, 'Mais tarde']
   ]);
-  assert.deepEqual((await details('movie', 1, [env])).genres, ['Drama']);
+  const movie = await details('movie', 1, [env]);
+  assert.equal(requests.at(-1).url.searchParams.get('append_to_response'), 'credits');
+  assert.deepEqual(movie.genres, ['Drama']);
+  assert.equal(movie.cast[0].image, 'https://image.tmdb.org/t/p/w185/cast.jpg');
   const anime = await details('anime', 1, []);
   assert.equal(anime.overview, 'Sinopse\nNota');
+  assert.match(JSON.parse(requests.at(-1).options.body).query, /voiceActors\(language: JAPANESE\)/);
+  assert.equal(anime.cast[0].name, 'Voz original');
+  assert.equal(anime.cast[0].role, 'Personagem');
   assert.deepEqual(anime.episodeList, [{number:1}, {number:2}]);
   assert.equal(requests.some(({url}) => url.hostname === 'api.ani.zip'), false);
   assert.deepEqual((await animeSeasons(2)).map(item => item.id), [1, 2, 3, 4]);

@@ -1,4 +1,4 @@
-name: Aplicações portáteis
+name: Instaladores
 on:
   workflow_dispatch:
 permissions:
@@ -23,7 +23,7 @@ jobs:
       - if: runner.os == 'Windows'
         uses: actions/upload-artifact@v7
         with:
-          path: release/cinelocal.exe
+          path: release/cinelocal-setup.exe
           archive: false
           if-no-files-found: error
       - if: runner.os == 'macOS'
@@ -31,3 +31,10 @@ jobs:
           app='release/cinelocal-darwin-universal/cinelocal.app'
           lipo -verify_arch x86_64 arm64 "$app/Contents/MacOS/cinelocal"
           codesign --verify --deep --strict "$app"
+          hdiutil verify release/cinelocal.dmg
+      - if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v7
+        with:
+          path: release/cinelocal.dmg
+          archive: false
+          if-no-files-found: error

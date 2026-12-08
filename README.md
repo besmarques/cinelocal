@@ -2,9 +2,9 @@
 
 Aplicação desktop em React e Electron para pesquisar filmes, séries e anime.
 
-## Abrir uma distribuição portátil
+## Instalar a aplicação
 
-1. No Windows x64, abre **cinelocal.exe**. No macOS, abre **cinelocal.app**. A aplicação para Mac é universal e funciona em Intel e Apple Silicon.
+1. No Windows x64, executa **cinelocal-setup.exe**. No macOS, abre **cinelocal.dmg** e arrasta **cinelocal.app** para **Aplicações**. A aplicação para Mac é universal e funciona em Intel e Apple Silicon.
 2. Na página de API da tua conta TMDB, copia a chave de API v3. Na app, cola-a em **Configuração** e clica em **Guardar chave**.
 3. A app valida a chave antes de a guardar no perfil local do utilizador. As instalações que já usam um ficheiro .env continuam a reconhecê-lo.
 
@@ -25,11 +25,11 @@ npm run package
 
 Corre `npm run package` no sistema correspondente:
 
-| Sistema de compilação | Aplicação gerada |
+| Sistema de compilação | Instalador gerado |
 | --- | --- |
-| Windows | `release/cinelocal.exe` |
-| macOS | `release/cinelocal-darwin-universal/cinelocal.app` |
+| Windows | `release/cinelocal-setup.exe` |
+| macOS | `release/cinelocal.dmg` |
 
-O empacotamento Windows obtém a versão do electron-builder fixada no script. O empacotamento macOS junta as versões Intel e Apple Silicon. O workflow **Aplicações portáteis** verifica ambos os builds no GitHub Actions e disponibiliza o executável Windows diretamente. A assinatura de distribuição macOS e as credenciais TMDB ficam fora dos pacotes.
+O empacotamento Windows obtém a versão do electron-builder fixada no script. O empacotamento macOS junta as versões Intel e Apple Silicon. O workflow **Instaladores** verifica os builds no GitHub Actions e disponibiliza os dois instaladores. As credenciais TMDB ficam fora dos pacotes.
 
 Este produto utiliza a API do TMDB e não é endossado nem certificado pelo TMDB.

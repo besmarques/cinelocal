@@ -145,6 +145,19 @@ function TitleDetail({ item, close, onReady, animeSeasons, selectSeason, seasonE
       <button onClick={() => { setDetailError(''); retryDetail(count => count + 1); }}>Tentar novamente</button>
     </div>}
     {playError && <p role="alert" className="notice">{playError}</p>}
+    {!!detail?.cast.length && <section className="detail-cast" aria-labelledby="cast-heading">
+      <h2 id="cast-heading">{type === 'anime' ? 'Vozes originais' : 'Elenco'}</h2>
+      <ul className="cast-list">
+        {detail.cast.map(actor => <li key={actor.id}>
+          <div className="cast-portrait" aria-hidden="true">
+            {actor.image && <img src={actor.image} alt="" loading="lazy" decoding="async"
+              onError={event => { event.currentTarget.hidden = true; }} />}
+          </div>
+          <strong>{actor.name}</strong>
+          {actor.role && <small>{actor.role}</small>}
+        </li>)}
+      </ul>
+    </section>}
     {detail && type !== 'movie' && <section aria-labelledby="episodes-heading">
       <div className="section-head episode-heading">
         <h2 id="episodes-heading">Episódios</h2>

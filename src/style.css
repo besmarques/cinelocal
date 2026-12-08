@@ -56,6 +56,13 @@ footer{color:var(--muted);padding:1.25rem 0;border-top:1px solid var(--line);fon
 .detail-poster{width:clamp(110px,22vw,210px);aspect-ratio:2/3;object-fit:cover;border-radius:8px}
 .detail-header .category,.detail-header .primary,.synopsis,.detail-page .notice button{margin-top:.75rem}
 .synopsis{max-width:70ch;white-space:pre-line}
+.detail-cast{margin:1.75rem 0}
+.cast-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:1rem;margin:.75rem 0 0;padding:0;list-style:none}
+.cast-list li{min-width:0;overflow-wrap:anywhere}
+.cast-portrait{aspect-ratio:3/4;background:#191c25;border-radius:.65rem;overflow:hidden;margin-bottom:.5rem}
+.cast-portrait img{width:100%;height:100%;object-fit:cover}
+.cast-list strong,.cast-list small{display:block}
+.cast-list small{color:var(--muted)}
 .episode-heading{margin-top:1.7rem}
 .episode-list{list-style:none;padding:0;margin:0}
 .episode-list li{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0;border-top:1px solid var(--line)}

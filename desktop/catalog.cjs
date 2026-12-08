@@ -271,7 +271,9 @@ async function details(type, id, paths) {
   if (type === 'anime') {
     const item = await anilist(
       'query ($id: Int!) { Media(id: $id, type: ANIME) { ' + MEDIA_FIELDS +
-      ' idMal description(asHtml: false) genres duration nextAiringEpisode { episode } } }',
+      ' idMal description(asHtml: false) genres duration nextAiringEpisode { episode }' +
+      ' characters(page: 1, perPage: 12, sort: [ROLE, RELEVANCE]) { edges { node { id name { full } }' +
+      ' voiceActors(language: JAPANESE) { id name { full } image { large } } } } } }',
       { id }, 'Media'
     );
     let aired = item.episodes ?? null;
@@ -285,13 +287,25 @@ async function details(type, id, paths) {
         .replace(/<\/?[a-z][^>]*>/gi, '').trim(),
       genres: item.genres, runtime: item.duration,
       malId: item.idMal, aired,
+      cast: (item.characters?.edges ?? []).flatMap(({ node, voiceActors }) =>
+        (voiceActors ?? []).filter(actor => actor.name?.full).map(actor => ({
+          id: actor.id + ':' + node.id, name: actor.name.full,
+          role: node.name?.full, image: actor.image?.large
+        }))
+      ).slice(0, 12),
       episodeList: Array.from({ length: aired ?? 0 }, (_, index) => ({ number: index + 1 }))
     };
   }
-  const item = await tmdb(type + '/' + id, {}, paths);
+  const credits = type === 'tv' ? 'aggregate_credits' : 'credits';
+  const item = await tmdb(type + '/' + id, { append_to_response: credits }, paths);
   return {
     ...fromTmdb(type, item), overview: item.overview,
     genres: (item.genres || []).map(genre => genre.name), runtime: item.runtime,
+    cast: (item[credits]?.cast ?? []).filter(actor => actor.name).slice(0, 12).map(actor => ({
+      id: actor.credit_id || actor.id, name: actor.name,
+      role: actor.character || actor.roles?.map(role => role.character).filter(Boolean).slice(0, 2).join(', '),
+      image: actor.profile_path ? 'https://image.tmdb.org/t/p/w185' + actor.profile_path : null
+    })),
     seasons: fromSeasons(item.seasons)
   };
 }
