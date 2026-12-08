@@ -34,7 +34,7 @@ function blockPermissions(profile) {
 function showPlayer(url, title) {
   const origin = new URL(url).origin;
   if (!player || player.isDestroyed()) {
-    const profile = session.fromPartition('cinema-player');
+    const profile = session.fromPartition('persist:cinema-player');
     blockPermissions(profile);
     player = new BrowserWindow({
       parent: window, width: 1100, height: 690, minWidth: 480, minHeight: 320,
